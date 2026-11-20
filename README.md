@@ -49,6 +49,7 @@
 
 ### 3. 修改配置
 > 以下是“配置项清单表”，也可以找TODO提示
+
 1）`application.yml` 常用配置项
 
 | 配置项 | 文件 | 说明 | 示例 |
@@ -61,7 +62,8 @@
 | 接口文档 | `knife4j.enable` | `true` | 是否开启 Knife4j 增强模式 |
 | 接口文档 | `knife4j.basic.enable` | 默认注释（`false`） | 开启后访问接口文档需输入 `username` / `password` 进行 Basic 认证 |
 | 日志配置 | `logging.file.path` | 默认注释（`logs`） | 取消注释后可将日志输出到指定目录，并按 `max-history: 7`（天）、`max-file-size: 5MB` 滚动归档 |
-|  |  |  |  |
+
+
 
 2）代码配置类与常量说明
 
@@ -148,25 +150,6 @@ mvn spring-boot:run
 ### 日志处理
 
 `LogInterceptor` 拦截 `com.lty..controller` 下的请求方法，记录请求 ID、路径、IP、参数和耗时。密码等敏感字段会被替换为 `******`，参数日志超过 2000 个字符时会截断。
-
-### 用户接口
-
-基础路径：`/user`。除表格中特别注明外，接口未使用 `@AuthCheck`；“需登录”由 Controller 或 Service 中的登录态检查实现。
-
-| 方法 | 路径 | 说明 | 访问要求 |
-| --- | --- | --- | --- |
-| POST | `/user/register` | 用户注册；账号至少 4 位，密码至少 6 位；密码为空时使用默认密码 | 公开 |
-| POST | `/user/login` | 用户登录并在 Session 中保存用户 ID | 公开 |
-| POST | `/user/logout` | 注销并移除登录态 | 需登录 |
-| GET | `/user/current` | 获取当前登录用户的脱敏信息 | 需登录 |
-| POST | `/user/update` | 修改用户资料；非管理员不能修改角色 | 本人或管理员 |
-| GET | `/user/get?id={id}` | 按 ID 获取用户 | 管理员 |
-| GET | `/user/list` | 查询用户列表，支持账号、昵称模糊查询及排序 | 管理员 |
-| GET | `/user/list/page` | 分页查询用户，单页最多 50 条 | 公开 |
-| POST | `/user/delete` | 逻辑删除用户 | 管理员 |
-| POST | `/user/updatePassword` | 校验旧密码后修改当前用户密码 | 需登录 |
-| POST | `/user/resetPassword/{userId}` | 将指定用户密码重置为 `123456` | 管理员 |
-| POST | `/user/add` | 新增用户，初始密码为 `123456` | 管理员 |
 
 
 

@@ -20,18 +20,29 @@
             <result property="isDelete" column="isDelete" jdbcType="TINYINT"/>
     </resultMap>
 
+    <sql id="BaseColumnList">
+        t.id,
+        t.userAccount,
+        t.userPassword,
+        t.userRole,
+        t.userName,
+        t.avatarUrl,
+        t.gender,
+        t.phone,
+        t.email,
+        t.userStatus,
+        t.createTime,
+        t.updateTime,
+        t.isDelete
+    </sql>
+
     <!--查询角色-->
-    <select id="listUserRole" resultType="com.lty.model.entity.User">
-        select *
-        from user
-        where userRole=#{userRole}
+    <select id="listUserRole" resultMap="BaseResultMap">
+        SELECT  <include refid="BaseColumnList"/>
+        FROM user t
+        <trim prefix="WHERE" prefixOverrides="AND | OR" >
+            t.isDelete = 0 and userRole=#{userRole}
+        </trim>
     </select>
 
-    <sql id="Base_Column_List">
-        id,userAccount,userPassword,
-        userRole,userName,avatarUrl,
-        gender,phone,email,
-        userStatus,createTime,updateTime,
-        isDelete
-    </sql>
 </mapper>

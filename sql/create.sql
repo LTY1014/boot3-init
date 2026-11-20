@@ -4,7 +4,7 @@ CREATE TABLE user
         PRIMARY KEY,
     userAccount  varchar(256)                NOT NULL comment '账号',
     userPassword varchar(512)                NOT NULL comment '密码',
-    userRole     varchar(256) DEFAULT 'user' NOT NULL comment '用户角色 user-普通用户 admin-管理员',
+    userRole     varchar(256) DEFAULT 'user' NOT NULL comment '用户角色',
     userName     varchar(256) NULL comment '用户昵称',
     avatarUrl    varchar(1024) NULL comment '用户头像',
     gender       tinyint      DEFAULT 1 NULL comment '性别',

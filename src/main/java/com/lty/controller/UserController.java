@@ -152,7 +152,7 @@ public class UserController {
         long current = userQueryRequest.getCurrent();
         long size = userQueryRequest.getPageSize();
         // 反爬虫
-        if (size > 50) {
+        if (size > 200) {
             throw new BusinessException(ErrorCode.OPERATION_ERROR, "查询数量过多");
         }
         Page<User> page = new Page<>(current, size);
