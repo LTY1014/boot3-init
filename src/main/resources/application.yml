@@ -60,8 +60,8 @@ mybatis-plus:
     #下划线转驼峰
     map-underscore-to-camel-case: false
     #打印SQL日志
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-#    log-impl: ''
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: ''
 
 server:
   port: 8100
@@ -89,8 +89,6 @@ server:
   # Tomcat 核心调优配置
   tomcat:
     uri-encoding: UTF-8
-    # 指定独立临时目录，避免 Linux 定时清理 /tmp 导致文件上传或资源异常（会自动创建）
-    basedir: ./tomcat-tmp
     # 建立连接/读取请求数据超时（前端有 10MB 左右文件上传，设为 20s 兼顾弱网上传与防慢连接）
     connection-timeout: 20s
     # HTTP Keep-Alive 长连接保持时间（加载前端多静态资源时复用 TCP 连接）

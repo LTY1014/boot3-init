@@ -142,6 +142,7 @@ public class UserController {
         return ResultUtils.success(userVOList);
     }
 
+    @AuthCheck(mustRole = "admin")
     @Operation(summary = "分页获取")
     @GetMapping("/list/page")
     public BaseResponse<Page<UserVO>> listUserByPage(UserQueryRequest userQueryRequest) {

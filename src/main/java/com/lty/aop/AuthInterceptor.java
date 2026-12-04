@@ -10,14 +10,18 @@ import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 权限校验切面（支持方法级与类级 @AuthCheck，方法级优先）
+ *
  * @author lty
  */
 @Aspect
@@ -27,27 +31,40 @@ public class AuthInterceptor {
     @Resource
     private UserService userService;
 
-    @Around("@annotation(authCheck)")
-    public Object doInterceptor(ProceedingJoinPoint joinPoint, AuthCheck authCheck) throws Throwable {
-        List<String> anyRole = Arrays.stream(authCheck.anyRole()).filter(StringUtils::isNotBlank).collect(Collectors.toList());
-        String mustRole = authCheck.mustRole();
+    @Around("@annotation(com.lty.annotation.AuthCheck) || @within(com.lty.annotation.AuthCheck)")
+    public Object doInterceptor(ProceedingJoinPoint joinPoint) throws Throwable {
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
+        AuthCheck authCheck = method.getAnnotation(AuthCheck.class);
+        if (authCheck == null) {
+            authCheck = joinPoint.getTarget().getClass().getAnnotation(AuthCheck.class);
+        }
+        if (authCheck == null) {
+            return joinPoint.proceed();
+        }
+
+        List<String> anyRole = Arrays.stream(authCheck.anyRole())
+                .filter(StringUtils::isNotBlank)
+                .map(String::trim)
+                .collect(Collectors.toList());
+        String mustRole = StringUtils.trimToEmpty(authCheck.mustRole());
 
         // 当前登录用户
         User user = userService.getLoginUser();
         if (user == null) {
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
         }
+        String userRole = user.getUserRole();
         // 拥有任意权限即通过
         if (!CollectionUtils.isEmpty(anyRole)) {
-            String userRole = user.getUserRole();
-            if (!anyRole.contains(userRole)) {
+            boolean matched = anyRole.stream().anyMatch(role -> role.equalsIgnoreCase(userRole));
+            if (!matched) {
                 throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
             }
         }
-        // 必须有所有权限才通过
+        // 必须有指定权限才通过
         if (StringUtils.isNotBlank(mustRole)) {
-            String userRole = user.getUserRole();
-            if (!mustRole.equals(userRole)) {
+            if (!mustRole.equalsIgnoreCase(userRole)) {
                 throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
             }
         }
