@@ -18,6 +18,6 @@ fi
 
 # 启动新进程
 cd target
-nohup java -Xms512m -Xmx512m -jar $jarName > $logFile 2>&1 &
+nohup java -jar $jarName > $logFile 2>&1 &
 
 tail -f ./$logFile
