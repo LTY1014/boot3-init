@@ -25,6 +25,12 @@ public interface UserConstant {
     String ADMIN_ROLE = "admin";
 
     /**
+     * 账号状态：0 - 正常，1 - 禁用/冻结
+     */
+    int USER_STATUS_NORMAL = 0;
+    int USER_STATUS_FROZEN = 1;
+
+    /**
      * 盐值，混淆密码
      */
     String SALT = "lty";

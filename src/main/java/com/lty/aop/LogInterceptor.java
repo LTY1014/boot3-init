@@ -30,7 +30,7 @@ public class LogInterceptor {
 
     /** 敏感字段名（不区分大小写），日志中自动脱敏 */
     private static final List<String> SENSITIVE_KEYS = Arrays.asList(
-            "password", "userPassword", "oldPassword", "newPassword", "pwd", "secret"
+            "password", "userPassword", "oldPassword", "newPassword", "confirmPassword", "pwd", "secret"
     );
 
     /** 参数日志最大长度，超出截断 */

@@ -48,8 +48,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             // 设置默认密码
             userPassword = UserConstant.DEFAULT_PASSWORD;
         }
+        userAddRequest.setUserPassword(userPassword);
         userAddRequest.setUserRole(UserConstant.DEFAULT_ROLE);  // 设置默认角色
-        return addUserValid(userAddRequest, userAccount, userPassword);
+        return addUserValid(userAddRequest);
     }
 
     @Override
@@ -62,13 +63,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         // 查询用户是否存在
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("userAccount", userAccount);
-        User user = userMapper.selectOne(queryWrapper);
+        User user = userMapper.selectOne(queryWrapper, false);
         // 用户不存在
         if (user == null || !PasswordUtil.isValidPassword(userPassword, user.getUserPassword())) {
             log.info("user login failed, userAccount cannot match userPassword: {}", userAccount);
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户不存在或密码错误");
         }
-        if (user.getUserStatus() != 0) {
+        if (user.getUserStatus() != UserConstant.USER_STATUS_NORMAL) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户已禁用");
         }
         // 3. 记录用户的登录态
@@ -87,7 +88,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             return null;
         }
         User currentUser = this.getById(userId);
-        if (currentUser == null || currentUser.getUserStatus() != 0) {
+        if (currentUser == null || currentUser.getUserStatus() != UserConstant.USER_STATUS_NORMAL) {
             return null;
         }
         return currentUser;
@@ -184,16 +185,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     @Override
     public Long addUser(UserAddRequest userAddRequest) {
         String userAccount = userAddRequest.getUserAccount();
-        String userPassword = UserConstant.DEFAULT_PASSWORD;
         if (userAccount.length() < UserConstant.ACCOUNT_LENGTH) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户账号过短");
         }
-        return addUserValid(userAddRequest, userAccount, userPassword);
+        if (StringUtils.isBlank(userAddRequest.getUserPassword())) {
+            userAddRequest.setUserPassword(UserConstant.DEFAULT_PASSWORD);
+        }
+        return addUserValid(userAddRequest);
     }
 
-    public Long addUserValid(UserAddRequest request, String userAccount, String userPassword) {
+    private Long addUserValid(UserAddRequest request) {
         // 1. 加密
-        String encryptPassword = PasswordUtil.encodePassword(userPassword);
+        String encryptPassword = PasswordUtil.encodePassword(request.getUserPassword());
 
         // 2. 直接插入，让数据库保证唯一性
         User user = new User();
@@ -205,13 +208,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         user.setPhone(request.getPhone());
         user.setEmail(request.getEmail());
         user.setUserPassword(encryptPassword);
-        try {
-            boolean saveResult = this.save(user);
-            if (!saveResult) {
-                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "注册失败，数据库错误");
-            }
-        } catch (Exception e) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "账号重复");
+        boolean saveResult = this.save(user);
+        if (!saveResult) {
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "注册失败，账号重复");
         }
         return user.getId();
     }
